@@ -6,11 +6,17 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   self:
     name: Run Myself
     runs-on: ubuntu-latest
     steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
     - name: Run Myself
-      uses: ds-ukassel/yaml-ls-check@main
+      uses: ./
