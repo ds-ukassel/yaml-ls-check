@@ -4,11 +4,13 @@ import * as path from 'node:path';
 
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import type { Diagnostic, Hover } from 'vscode-languageserver-types';
+import { URI } from 'vscode-uri';
 
-import { YAMLHover } from 'yaml-language-server/lib/umd/languageservice/services/yamlHover';
-import { YAMLSchemaService } from 'yaml-language-server/lib/umd/languageservice/services/yamlSchemaService';
-import { YAMLValidation } from 'yaml-language-server/lib/umd/languageservice/services/yamlValidation';
-import { WorkspaceContextService } from 'yaml-language-server/lib/umd/languageservice/yamlLanguageService';
+import { isRelativePath } from 'yaml-language-server/out/src/languageservice/utils/paths.js';
+import { YAMLHover } from 'yaml-language-server/out/src/languageservice/services/yamlHover.js';
+import { YAMLSchemaService } from 'yaml-language-server/out/src/languageservice/services/yamlSchemaService.js';
+import { YAMLValidation } from 'yaml-language-server/out/src/languageservice/services/yamlValidation.js';
+import { WorkspaceContextService } from 'yaml-language-server/out/src/languageservice/yamlLanguageService.js';
 
 import { createSchemaRequestHandler } from './schema-handler';
 import { readJson } from './util';
@@ -76,9 +78,7 @@ export async function getValidationResults(files: string[], settings?: Settings)
     if (hasRootDir(settings)) {
         rootPath = settings.rootDir;
         workspaceContext = {
-            resolveRelativePath: (relativePath: string, resource: string) => {
-                return path.join(settings.rootDir, path.dirname(resource), relativePath);
-            },
+            resolveRelativePath: (relativePath: string, resource: string) => new URL(relativePath, resource).toString(),
         };
 
         if (settings.schemaMapping) {
@@ -104,13 +104,14 @@ export async function getValidationResults(files: string[], settings?: Settings)
     const schemaService = new YAMLSchemaService(createSchemaRequestHandler(rootPath), workspaceContext);
 
     for (const uri in schemaMapping) {
-        schemaService.addSchemaPriority(uri, 0);
+        const schemaUri = rootPath && isRelativePath(uri) ? URI.file(path.resolve(rootPath, uri)).toString() : uri;
+        schemaService.addSchemaPriority(schemaUri, 0);
 
         let patterns = schemaMapping[uri];
         if (!(patterns instanceof Array)) {
             patterns = [patterns];
         }
-        schemaService.registerExternalSchema(uri, patterns);
+        schemaService.registerExternalSchema(schemaUri, patterns);
     }
 
     const telemetry = new ConsoleTelemetry();
@@ -127,7 +128,12 @@ export async function getValidationResults(files: string[], settings?: Settings)
         files.map(async (relativePath: string) => {
             const filePath = rootPath ? path.join(rootPath, relativePath) : relativePath;
             const absolutePath = path.resolve(filePath);
-            const doc = TextDocument.create(absolutePath, 'yaml', 0, fs.readFileSync(filePath).toString());
+            const doc = TextDocument.create(
+                URI.file(absolutePath).toString(),
+                'yaml',
+                0,
+                fs.readFileSync(filePath).toString(),
+            );
 
             const diagnostics = await yamlValidation.doValidation(doc);
             const hovers = await Promise.all(diagnostics.map((diag) => yamlHover.doHover(doc, diag.range.start)));

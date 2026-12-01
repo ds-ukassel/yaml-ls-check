@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import * as path from 'path';
 import { getValidationResults } from '../../src/lib';
 
