@@ -35,7 +35,7 @@
         "start": "ts-node src/cli.ts",
         "clean": "rimraf dist",
         "build:lib": "tsc",
-        "build:action": "cd github-action && rimraf dist && esbuild index.ts --bundle --minify --legal-comments=external --platform=node --target=node24 --outfile=dist/index.js",
+        "build:action": "cd github-action && rimraf dist && esbuild index.ts --bundle --minify --legal-comments=external --main-fields=module,main --platform=node --target=node24 --outfile=dist/index.js",
         "build": "npm-run-all clean build:lib build:action",
         "format": "prettier --write '**/*.ts'",
         "lint": "prettier --check '**/*.ts'",
