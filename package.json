@@ -28,46 +28,43 @@
     "files": [
         "dist"
     ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
     "scripts": {
         "start": "ts-node src/cli.ts",
         "clean": "rimraf dist",
         "build:lib": "tsc",
-        "build:action": "cd github-action && rimraf dist && webpack",
+        "build:action": "cd github-action && rimraf dist && esbuild index.ts --bundle --minify --legal-comments=external --platform=node --target=node24 --outfile=dist/index.js",
         "build": "npm-run-all clean build:lib build:action",
         "format": "prettier --write '**/*.ts'",
         "lint": "prettier --check '**/*.ts'",
-        "test": "jest"
+        "test": "vitest run"
     },
     "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
     "devDependencies": {
-        "@types/jest": "^30.0.0",
         "@types/marked-terminal": "^6.1.1",
         "@types/node": "^26.6.11",
         "esbuild": "^0.28.2",
-        "jest": "^30.5.2",
         "npm-run-all": "^4.1.5",
         "prettier": "^3.10.1",
         "rimraf": "^6.1.4",
-        "ts-jest": "^29.4.15",
-        "ts-loader": "^9.6.2",
         "ts-node": "^10.9.2",
-        "typescript": "^5.9.3",
-        "webpack": "^5.113.0",
-        "webpack-cli": "^7.3.1"
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
     },
     "dependencies": {
-        "@actions/core": "^2.0.3",
+        "@actions/core": "^3.0.1",
         "commander": "^15.1.0",
         "extensionless": "^2.0.6",
         "glob": "^15.0.0",
         "jsonc-parser": "^3.3.1",
         "marked": "^18.3.0",
-        "marked-terminal": "^7.3.1",
-        "vscode-json-languageservice": "^5.7.2",
+        "marked-terminal": "^8.0.1",
         "vscode-languageserver-textdocument": "^1.0.16",
         "vscode-languageserver-types": "^3.18.6",
         "vscode-uri": "^3.2.0",
-        "yaml-language-server": "^1.25.0"
+        "yaml-language-server": "^2.0.0"
     },
     "resolutions": {
         "lodash@^4": "^4.17.23",
