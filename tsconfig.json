@@ -3,6 +3,7 @@
     "target": "ES2024",
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "types": ["node"],
     "declaration": true,
     "rootDir": "./",
     "outDir": "./dist/",
